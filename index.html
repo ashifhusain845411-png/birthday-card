@@ -14,7 +14,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
   import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-  // Aapki Firebase Keys yahan add ho chuki hain
+  // Aapki Firebase Keys
   const firebaseConfig = {
     apiKey: "AIzaSyBYgEnwri93M3VhtHOE7SOOSeM-2sMO_Ok",
     authDomain: "birthday-card-37dc9.firebaseapp.com",
@@ -75,8 +75,12 @@ button,input,textarea{font:inherit}
 .fl{position:absolute;bottom:-50px;animation:rise linear infinite;opacity: 0.8;}
 @keyframes rise{to{transform:translateY(-115vh) rotate(30deg)}}
 
+/* ===== CRITICAL FIX: Flex Direction Column ===== */
 .screen{display:none;position:relative;z-index:2;min-height:100vh;min-height:100dvh;
-  padding:max(20px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom));align-items:center;justify-content:center}
+  padding:max(20px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom));
+  align-items:center;justify-content:center; flex-direction: column; gap: 15px;}
+/* =============================================== */
+
 .screen.active{display:flex;animation:in .5s ease}
 @keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
@@ -192,13 +196,15 @@ h2{font-size:38px;color:var(--pink);text-shadow:0 0 18px rgba(255,192,203,.7)}
   </div>
 </section>
 
+<!-- VIEWER SCREEN -->
 <section id="sView" class="screen">
   <div class="panel" id="downloadArea">
     <div style="font-size:30px">🌙✨🎀</div>
     <div id="viewCard"></div>
     <div class="counter" id="counter"></div>
   </div>
-  <div class="panel" style="margin-top:10px" id="actionArea">
+  
+  <div class="panel" style="margin-top:0;" id="actionArea">
     <div class="row" id="nav">
       <button id="prev" class="btn ghost">⬅️</button>
       <button id="nextCard" class="btn">Next Card ➡️</button>
@@ -236,6 +242,11 @@ window.onload = async () => {
         state.name = data.name;
         state.note = data.note;
         state.cards = data.cards;
+        
+        // For the shared link, we set the default audio to play
+        $('bgMusic').src = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3";
+        $('musicBtn').classList.remove('hidden-music');
+
         buildViewer(true); 
         show('sView');
         bigConfetti();
@@ -243,7 +254,7 @@ window.onload = async () => {
         alert("Card not found! It may have been deleted.");
       }
     } catch(e) {
-      alert("Error loading card. Make sure your internet is working and Firebase database is created.");
+      alert("Error loading card. Make sure your internet is working.");
     }
     $('loader').classList.remove('active');
   }
@@ -291,6 +302,14 @@ function renderPhoto(){
   if (p) $('upImg').src = p;
 }
 function saveStep(){ state.cards[state.step].text = $('wish').value.trim(); }
+
+$('audioUpload').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  state.musicUrl = URL.createObjectURL(file);
+  $('bgMusic').src = state.musicUrl;
+  $('audioFileName').textContent = "Selected: " + file.name;
+});
 
 $('photo').addEventListener('change', e => {
   const file = e.target.files[0];
@@ -377,8 +396,7 @@ function showCard(){
     const h = document.createElement('h2'); h.textContent = 'A little note 💌'; box.appendChild(h);
     const b = document.createElement('div'); b.className = 'bubble glass'; b.style.whiteSpace = 'pre-wrap'; b.textContent = d.text; box.appendChild(b);
   }
-  
-  $('counter').textContent = `${pos + 1} / ${deck.length}`;
+    $('counter').textContent = `${pos + 1} / ${deck.length}`;
   const last = pos === deck.length - 1;
   $('nextCard').classList.toggle('hidden', last);
   $('prev').classList.toggle('hidden', pos === 0);
@@ -390,7 +408,6 @@ const go = n => { pos = Math.max(0, Math.min(deck.length - 1, pos + n)); showCar
 $('nextCard').onclick = () => go(1);
 $('prev').onclick = () => go(-1);
 
-/* --- GENERATE MAGIC LINK (SAVES TO FIREBASE) --- */
 $('generateLink').onclick = async () => {
   $('loader').classList.add('active');
   try {
