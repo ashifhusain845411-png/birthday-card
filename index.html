@@ -14,7 +14,6 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
   import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-  // Aapki Firebase Keys
   const firebaseConfig = {
     apiKey: "AIzaSyBYgEnwri93M3VhtHOE7SOOSeM-2sMO_Ok",
     authDomain: "birthday-card-37dc9.firebaseapp.com",
@@ -75,12 +74,24 @@ button,input,textarea{font:inherit}
 .fl{position:absolute;bottom:-50px;animation:rise linear infinite;opacity: 0.8;}
 @keyframes rise{to{transform:translateY(-115vh) rotate(30deg)}}
 
-/* ===== CRITICAL FIX: Flex Direction Column ===== */
+/* BALLOON ANIMATION */
+.balloon {
+    position: fixed;
+    bottom: -60px;
+    z-index: 1000;
+    pointer-events: none;
+    font-size: 50px;
+    animation: floatUpAndFade 1.6s ease-out forwards;
+}
+@keyframes floatUpAndFade {
+    0% { transform: translateY(0) scale(0.8) rotate(-10deg); opacity: 0; }
+    20% { transform: translateY(-20vh) scale(1) rotate(10deg); opacity: 1; }
+    100% { transform: translateY(-110vh) scale(1.2) rotate(-10deg); opacity: 0; }
+}
+
 .screen{display:none;position:relative;z-index:2;min-height:100vh;min-height:100dvh;
   padding:max(20px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom));
   align-items:center;justify-content:center; flex-direction: column; gap: 15px;}
-/* =============================================== */
-
 .screen.active{display:flex;animation:in .5s ease}
 @keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
@@ -104,6 +115,16 @@ h2{font-size:38px;color:var(--pink);text-shadow:0 0 18px rgba(255,192,203,.7)}
 .btn.wa{background:linear-gradient(135deg,#7be495,#c9f7c0);animation:none;box-shadow:0 8px 22px rgba(80,200,120,.4)}
 .row{display:flex;gap:10px}.row .btn{margin-top:10px}
 
+#sCover { background: transparent; }
+.cover-box { text-align: center; animation: zoomIn 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; opacity: 0; transform: scale(0.8); }
+@keyframes zoomIn { to { opacity: 1; transform: scale(1); } }
+.envelope { font-size: 80px; display: inline-block; animation: floatUp 3s ease-in-out infinite; filter: drop-shadow(0 0 20px rgba(255,192,203,0.6)); }
+@keyframes floatUp { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+.cover-title { font-family: var(--head); font-size: 48px; color: var(--pink); text-shadow: 0 0 20px rgba(255,192,203,0.8); margin: 20px 0 10px; line-height: 1.1; }
+.cover-sub { font-size: 14px; color: #fff; opacity: 0.8; margin-bottom: 30px; }
+.pulse-btn { animation: pulseGlow 2s infinite, glow 2.2s ease-in-out infinite alternate; }
+@keyframes pulseGlow { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
 .audio-label{display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;margin-top:15px;font-size:13px;background:rgba(255,255,255,.08);padding:10px;border-radius:999px;border:1px dashed rgba(255,255,255,.3);transition:.2s}
 .audio-label:active{background:rgba(255,255,255,.2)}
 .audio-name{font-size:11px;opacity:.7;margin-top:5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -113,9 +134,12 @@ h2{font-size:38px;color:var(--pink);text-shadow:0 0 18px rgba(255,192,203,.7)}
 .dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3)}
 .dots i.on{background:var(--gold);box-shadow:0 0 8px var(--gold)}
 .upload{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:190px;margin:12px 0;border-radius:24px;border:2px dashed rgba(255,255,255,.4)!important;cursor:pointer;font-size:14px;padding:12px}
-.polaroid{background:#fff;padding:8px 8px 28px;border-radius:5px;width:150px;position:relative;transform:rotate(-3deg);box-shadow:0 12px 28px rgba(0,0,0,.35)}
+
+/* INCREASED PREVIEW PHOTO SIZE */
+.polaroid{background:#fff;padding:10px 10px 32px;border-radius:5px;width:190px;position:relative;transform:rotate(-3deg);box-shadow:0 12px 28px rgba(0,0,0,.35)}
 .polaroid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px}
 .polaroid::before{content:"🎀";position:absolute;top:-14px;left:-10px;font-size:26px;transform:rotate(-20deg)}
+
 .pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;justify-content:center}
 .pill{border-radius:999px;padding:6px 12px;font-size:11.5px;color:#fff;cursor:pointer;background:rgba(255,192,203,.15);border:1px solid rgba(255,255,255,.3)}
 .pill:active{background:var(--pink);color:#4a1a2c}
@@ -123,9 +147,11 @@ h2{font-size:38px;color:var(--pink);text-shadow:0 0 18px rgba(255,192,203,.7)}
 #viewCard{animation:in .5s ease}
 .bubble{border-radius:24px;padding:14px 20px;font-size:15px;line-height:1.55;text-align:left;margin:16px 0 4px;background:rgba(255,192,203,0.15)!important;backdrop-filter: blur(16px);-webkit-backdrop-filter: blur(16px);border: 1px solid rgba(255, 192, 203, 0.4);box-shadow: 0 8px 32px 0 rgba(0,0,0,0.15);position:relative; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.5);opacity:0; transform:translateY(20px); animation:slideUpFade 0.6s ease 0.4s forwards;}
 @keyframes slideUpFade { to { opacity:1; transform:translateY(0); } }
-.vpol{margin:18px auto 6px;width:210px;padding:10px 10px 34px;opacity:0; transform:scale(0.8) rotate(-10deg); animation:popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;}
+
+/* INCREASED FINAL PHOTO SIZE */
+.vpol{margin:20px auto 8px;width:290px;padding:12px 12px 38px;opacity:0; transform:scale(0.8) rotate(-10deg); animation:popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;}
 @keyframes popIn { to { opacity:1; transform:scale(1) rotate(3deg); } }
-.vpol::after{content:"make a wish ✨";position:absolute;bottom:7px;left:0;right:0;text-align:center;font-family:var(--font-sub);font-size:18px;color:#d6567c}
+.vpol::after{content:"make a wish ✨";position:absolute;bottom:8px;left:0;right:0;text-align:center;font-family:var(--font-sub);font-size:22px;color:#d6567c}
 .counter{font-size:12px;opacity:.85;margin-top:12px; font-weight: 500; letter-spacing: 1px;}
 
 #qrModal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,0.8);display:none;align-items:center;justify-content:center;flex-direction:column;}
@@ -136,7 +162,7 @@ h2{font-size:38px;color:var(--pink);text-shadow:0 0 18px rgba(255,192,203,.7)}
 #musicBtn:active{transform:scale(0.9)}
 .hidden-music{display:none!important}
 
-#loader{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:1000;display:none;align-items:center;justify-content:center;flex-direction:column;color:#fff;font-size:18px;}
+#loader{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:1000;display:none;align-items:center;justify-content:center;flex-direction:column;color:#fff;font-size:18px; text-align: center; padding: 20px;}
 #loader.active{display:flex;}
 .spinner{width:50px;height:50px;border:5px solid rgba(255,255,255,0.3);border-top-color:var(--pink);border-radius:50%;animation:spin 1s linear infinite;margin-bottom:20px;}
 @keyframes spin {to {transform:rotate(360deg);}}
@@ -146,7 +172,7 @@ h2{font-size:38px;color:var(--pink);text-shadow:0 0 18px rgba(255,192,203,.7)}
 <div id="bg"></div>
 <div id="fx"></div>
 
-<div id="loader"><div class="spinner"></div>Please wait... Creating your magic link ✨</div>
+<div id="loader"></div>
 <audio id="bgMusic" loop></audio>
 <button id="musicBtn" class="hidden-music">🔊</button>
 
@@ -155,7 +181,16 @@ h2{font-size:38px;color:var(--pink);text-shadow:0 0 18px rgba(255,192,203,.7)}
   <button class="btn ghost" style="width:auto; padding:10px 30px;" onclick="document.getElementById('qrModal').classList.remove('active')">Close ❌</button>
 </div>
 
-<section id="s1" class="screen active">
+<section id="sCover" class="screen active">
+  <div class="cover-box">
+    <div class="envelope">💌</div>
+    <h1 class="cover-title">A Surprise Awaits...</h1>
+    <p class="cover-sub">Tap below to open your card & play music ✨</p>
+    <button id="openSurpriseBtn" class="btn pulse-btn" style="max-width:250px; margin:0 auto;">Tap to Open 🎁</button>
+  </div>
+</section>
+
+<section id="s1" class="screen">
   <div class="panel">
     <div class="hero">🧸🌙✨</div>
     <h1>Who’s the Birthday Star?</h1>
@@ -196,14 +231,12 @@ h2{font-size:38px;color:var(--pink);text-shadow:0 0 18px rgba(255,192,203,.7)}
   </div>
 </section>
 
-<!-- VIEWER SCREEN -->
 <section id="sView" class="screen">
   <div class="panel" id="downloadArea">
     <div style="font-size:30px">🌙✨🎀</div>
     <div id="viewCard"></div>
     <div class="counter" id="counter"></div>
   </div>
-  
   <div class="panel" style="margin-top:0;" id="actionArea">
     <div class="row" id="nav">
       <button id="prev" class="btn ghost">⬅️</button>
@@ -229,36 +262,8 @@ const state = fresh();
 function fresh(){ return { name:"", step:0, note:"", cards: Array.from({length:TOTAL}, () => ({ photo:null, text:"" })), musicUrl: null }; }
 const $ = id => document.getElementById(id);
 
-window.onload = async () => {
-  const urlParams = new URLSearchParams(window.location.search);
-  const cardId = urlParams.get('id');
-  
-  if (cardId) {
-    $('loader').innerHTML = '<div class="spinner"></div>Loading your surprise... 💖';
-    $('loader').classList.add('active');
-    try {
-      const data = await window.loadCardFromDB(cardId);
-      if (data) {
-        state.name = data.name;
-        state.note = data.note;
-        state.cards = data.cards;
-        
-        // For the shared link, we set the default audio to play
-        $('bgMusic').src = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3";
-        $('musicBtn').classList.remove('hidden-music');
-
-        buildViewer(true); 
-        show('sView');
-        bigConfetti();
-      } else {
-        alert("Card not found! It may have been deleted.");
-      }
-    } catch(e) {
-      alert("Error loading card. Make sure your internet is working.");
-    }
-    $('loader').classList.remove('active');
-  }
-};
+// Default Happy Birthday Music
+const DEFAULT_MUSIC = "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/4e/Happy_Birthday_to_You_-_Instrumental.ogg/Happy_Birthday_to_You_-_Instrumental.ogg.mp3";
 
 function show(id){
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
@@ -276,6 +281,45 @@ function show(id){
   }
 })();
 
+// --- HANDLE COVER SCREEN TAP ---
+$('openSurpriseBtn').onclick = async () => {
+    const music = $('bgMusic');
+    music.src = DEFAULT_MUSIC; 
+    music.play().then(() => {
+        $('musicBtn').classList.remove('hidden-music');
+        $('musicBtn').textContent = '🔊';
+    }).catch(e => console.log("Audio blocked:", e));
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const cardId = urlParams.get('id');
+    
+    if (cardId) {
+        $('loader').innerHTML = '<div class="spinner"></div>Loading your surprise... 💖';
+        $('loader').classList.add('active');
+        try {
+            const data = await window.loadCardFromDB(cardId);
+            if (data) {
+                state.name = data.name;
+                state.note = data.note;
+                state.cards = data.cards;
+                buildViewer(true); 
+                show('sView');
+                bigConfetti();
+            } else {
+                alert("Card not found! It may have been deleted.");
+                show('s1');
+            }
+        } catch(e) {
+            alert("Error loading card. Make sure your internet is working.");
+            show('s1');
+        }
+        $('loader').classList.remove('active');
+    } else {
+        show('s1');
+    }
+};
+
+// Creator Logic Starts Here
 $('nameInput').addEventListener('input', e => $('start').disabled = !e.target.value.trim());
 $('start').onclick = () => { state.name = $('nameInput').value.trim(); state.step = 0; loadStep(); show('sStep'); };
 
@@ -339,13 +383,12 @@ $('back').onclick = () => {
   saveStep();
   if (state.step > 0){ state.step--; loadStep(); window.scrollTo(0, 0); } else show('s1');
 };
-
 $('noteBack').onclick = () => { state.note = $('note').value.trim(); state.step = TOTAL - 1; loadStep(); show('sStep'); };
 $('reveal').onclick = () => {
   state.note = $('note').value.trim();
   const music = $('bgMusic');
   if (!music.src || music.src === window.location.href) {
-    music.src = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"; 
+    music.src = DEFAULT_MUSIC; 
   }
   music.play().then(() => { $('musicBtn').classList.remove('hidden-music'); }).catch(err => console.log("Audio blocked"));
   $('musicBtn').textContent = '🔊';
@@ -354,6 +397,7 @@ $('reveal').onclick = () => {
 
 let deck = [], pos = 0;
 let isSharedView = false;
+let isAnimating = false; // To prevent button spamming
 
 function buildViewer(isShared){
   isSharedView = isShared;
@@ -396,7 +440,8 @@ function showCard(){
     const h = document.createElement('h2'); h.textContent = 'A little note 💌'; box.appendChild(h);
     const b = document.createElement('div'); b.className = 'bubble glass'; b.style.whiteSpace = 'pre-wrap'; b.textContent = d.text; box.appendChild(b);
   }
-    $('counter').textContent = `${pos + 1} / ${deck.length}`;
+  
+  $('counter').textContent = `${pos + 1} / ${deck.length}`;
   const last = pos === deck.length - 1;
   $('nextCard').classList.toggle('hidden', last);
   $('prev').classList.toggle('hidden', pos === 0);
@@ -404,11 +449,44 @@ function showCard(){
   if (last && deck.length > 1) smallConfetti();
 }
 
-const go = n => { pos = Math.max(0, Math.min(deck.length - 1, pos + n)); showCard(); };
+// BALLOON ANIMATION FUNCTION
+function spawnBalloons() {
+    for(let i=0; i<10; i++) {
+        setTimeout(() => {
+            const b = document.createElement('div');
+            b.className = 'balloon';
+            b.textContent = ['🎈', '🎈', '🎈', '🎈', '🩷', '🤍', '🤎'][Math.floor(Math.random() * 7)];
+            // Random horizontal position
+            b.style.left = Math.random() * 90 + '%';
+            // Random speed
+            b.style.animationDuration = (1.2 + Math.random() * 0.8) + 's';
+            document.body.appendChild(b);
+            // Remove after animation ends
+            setTimeout(() => b.remove(), 2000);
+        }, i * 40); // Stagger the balloons
+    }
+}
+
+const go = n => { 
+    if(isAnimating) return;
+    isAnimating = true;
+    
+    // Trigger balloons
+    spawnBalloons();
+
+    // Wait for balloons to fly up a bit before changing the card
+    setTimeout(() => {
+        pos = Math.max(0, Math.min(deck.length - 1, pos + n)); 
+        showCard(); 
+        isAnimating = false;
+    }, 350); // 350ms delay makes it look like the balloons are covering the transition
+};
+
 $('nextCard').onclick = () => go(1);
 $('prev').onclick = () => go(-1);
 
 $('generateLink').onclick = async () => {
+  $('loader').innerHTML = '<div class="spinner"></div>Creating magic link... ✨';
   $('loader').classList.add('active');
   try {
     const dataToSave = {
@@ -428,7 +506,7 @@ $('generateLink').onclick = async () => {
     $('qrModal').classList.add('active');
     
     navigator.clipboard.writeText(shareUrl).then(() => {
-      alert("🔗 Link Copied to Clipboard!\n\nAap yeh link kisi ko bhej sakte hain. Unko aapka pura card (photos ke sath) dikhega! Ya aapne jo QR code screen par aaya hai, usko scan karwa sakte hain.");
+      alert("🔗 Link Copied!\n\nAap yeh link kisi ko bhej sakte hain. Unko aapka pura card dikhega aur Happy Birthday ka gaana bajega!");
     }).catch(err => {});
 
   } catch(e) {
@@ -459,7 +537,7 @@ $('again').onclick = () => {
   $('bgMusic').pause(); $('bgMusic').currentTime = 0; $('bgMusic').src = "";
   $('musicBtn').classList.add('hidden-music'); 
   window.history.replaceState({}, document.title, window.location.pathname);
-  show('s1');
+  show('sCover'); 
 };
 
 const COLORS = ['#FFC0CB', '#f7d774', '#ffffff', '#ff8fab', '#1a1a1a'];
